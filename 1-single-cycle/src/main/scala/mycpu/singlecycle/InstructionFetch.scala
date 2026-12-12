@@ -55,5 +55,12 @@ class InstructionFetch(resetPc: Long) extends Module {
   // order, whether or not it completes in this cycle. The PC register moves there only when the
   // current instruction is done with: an instruction that waits for a device, or that halts the
   // core, must find the PC unchanged in the next cycle (bootcamp 5.4; handout §T1.1).
-  ?
+  // Compute the following instruction address independently of instruction completion.
+  val nextPc = Mux(io.redirect.valid, io.redirect.bits, io.pc_plus4)
+  io.next_pc := nextPc
+
+  // Advance only after a non-halting completion; otherwise retain the current program counter.
+  when(io.commit) {
+    pc := nextPc
+  }
 }
