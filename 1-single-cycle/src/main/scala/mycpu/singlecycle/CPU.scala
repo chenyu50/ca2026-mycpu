@@ -146,7 +146,25 @@ object CPU {
     // The golden model reports the one it meets first as it processes the instruction step by step
     // (bootcamp riscv/DESIGN.md), and co-simulation compares the cause: an earlier stage wins
     // below, and within a stage the order is yours to get right (handout §T1.7).
-    ?
+    // Fetch reports an address fault before decode examines the instruction.
+    stage_cause(0) := Mux(fetch.io.fetch_fault, HaltCause.BadAddress, HaltCause.Running)
+
+    // Reject illegal instructions before considering decoded system instructions.
+    stage_cause(1) := Mux(
+      !d.legal,
+      HaltCause.Illegal,
+      Mux(d.ecall, HaltCause.Ecall, Mux(d.ebreak, HaltCause.Ebreak, HaltCause.Running))
+    )
+
+    // Execute reports a misaligned jump or taken-branch target.
+    stage_cause(2) := Mux(target_misaligned, HaltCause.Misaligned, HaltCause.Running)
+
+    // Memory alignment errors take priority over access faults.
+    stage_cause(3) := Mux(
+      memory.io.misaligned,
+      HaltCause.Misaligned,
+      Mux(memory.io.fault, HaltCause.BadAddress, HaltCause.Running)
+    )
 
     // the cause of the first stage that has one (the last stage's, `Running` or not, if none before it has)
     PriorityMux(stage_cause.map(_ =/= HaltCause.Running), stage_cause)
@@ -181,7 +199,21 @@ object CPU {
     // meaning that `TrapRetire` (common/Sim.scala) and the bootcamp's `riscv.RetireInfo` give the
     // fields. The golden model compares every field of every record; the stages report most of
     // them already (handout §T1.7).
-    ?
+    // Preserve the default record when the instruction halts without changing state.
+    when(!halts) {
+      r.nextPc  := fetch.io.next_pc
+      r.rd      := write_back.io.retire_rd
+      r.rdValue := write_back.io.retire_value
+
+      // Record the original byte address and the raw bytes transferred by the access.
+      r.mem.valid := memory.io.access
+      when(memory.io.access) {
+        r.mem.bits.addr  := alu_result
+        r.mem.bits.write := d.store
+        r.mem.bits.bytes := memory.io.access_bytes
+        r.mem.bits.data  := memory.io.access_data
+      }
+    }
     r
   }
 }
