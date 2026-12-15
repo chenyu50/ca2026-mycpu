@@ -1,0 +1,41 @@
+{
+ "schema": 2,
+ "student": "Q56151049",
+ "email": "q56151049@gs.ncku.edu.tw",
+ "head": "48e29adb5b67d288c51850819a225909ba03cf8b",
+ "base": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala",
+  "software/programs/quiz-arith/routines.S",
+  "software/programs/quiz-enc/routines.S",
+  "software/programs/quiz-nn/routines.S",
+  "software/programs/quiz-sine/routines.S"
+ ],
+ "change_sha256": "95302daa8558c948a47fae8aa688dc8a47a56661649a08a2e35342c08d44bffa",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+   "line": 76,
+   "exercise": "1.4",
+   "quote": "  io.target_misaligned := transfers && target(1, 0).orR",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "I use transfers because a branch that is not taken should not cause this fault. The low two bits must be zero because instruction address need be multiples of four. orR checks whether either bit is set. If I use andR, a terget ending in binary 10 would be missed, so io.redirect.valid could still aloow the bad jump."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala",
+   "line": 42,
+   "exercise": "1.8",
+   "quote": "    Mux(io.rd_source === RdSource.Link, io.pc_plus4, io.alu_result)",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "I use this for result when instructiion is not load. If io.rd_source is RdSource.Link, it oicks io.pc_plus4 for the return address. Otherwise it picks io.alu_result. The result go through the value to io.reg_wdata. It matters in the commit cycle when io.reg_wen is true, and register file writes it at the clock edge."
+  }
+ ],
+ "answered_at": "2026-12-15T22:43:02+0800"
+}
