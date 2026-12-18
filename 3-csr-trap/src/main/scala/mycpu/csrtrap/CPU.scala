@@ -152,7 +152,12 @@ class CPU(
   // started for it in the execute stage, and a division in progress for it is abandoned. The
   // divider's handshake and its `kill` are defined in `Divider` (T2), whose paragraph on
   // combinational paths says what `kill` may depend on (handout §T3.3).
-  ?
+  // A WFI that already waited retires before taking the interrupt that wakes it.
+  take_interrupt := active && csr.io.irq.valid && !wfi_waiting
+
+  // Do not start the interrupted instruction; abandon any pending division.
+  execute.io.valid := fetched && !take_interrupt
+  execute.io.kill  := !active || take_interrupt
 
   // ---- CSR instructions: presented in the cycle in which they execute (they never wait)
   val cmd = csr.io.csr.cmd
@@ -192,7 +197,18 @@ class CPU(
   // of this class: whether the WFI at the pc has already waited, and the `mip` its record shows.
   // `csr.io.irq.wake` says that an enabled interrupt is pending (`InterruptRequest`; Privileged
   // spec §3.3.3, "Wait for Interrupt"; handout §T3.3).
-  ?
+  // Ordinary instructions wait for their stages; WFI also waits for a wake request.
+  completes := fetched && !take_interrupt &&
+    execute.io.done && memory.io.done &&
+    (!sys.wfi || csr.io.irq.wake)
+
+  // Save mip only when the WFI first starts waiting.
+  when(!fetched || !sys.wfi || take_interrupt || completes) {
+    wfi_waiting := false.B
+  }.elsewhen(!wfi_waiting) {
+    wfi_waiting := true.B
+    wfi_mip     := csr.io.mip
+  }
 
   // [CA26: Exercise 3.7] Traps and commit: what an instruction that traps leaves undone
   // Contract: `trap` and `commit` as their comments above say, and `memory.io.enable`, the data
@@ -201,7 +217,15 @@ class CPU(
   // lists the effects that must not happen. Every effect below is gated by `commit` or `trap`
   // alone, and `MemoryAccess` explains why a request on the data port is an effect in itself
   // (`CsrFile` for the contract of its ports; handout §T3.2).
-  ?
+  // An interrupt precedes the instruction; a completed exception also takes a trap.
+  trap   := take_interrupt || (completes && exception.valid)
+  commit := completes && !trap
+
+  // Reject accesses canceled by an interrupt or an earlier-stage exception.
+  // Do not use memory.io.fault here: it depends on this enable through the request.
+  memory.io.enable := fetched && !take_interrupt &&
+    !fetch.io.fetch_fault && !illegal &&
+    !d.ecall && !d.ebreak && !execute.io.target_misaligned
 
   csr.io.trap.interrupt := take_interrupt
   csr.io.trap.exception := trap && !take_interrupt
@@ -304,7 +328,34 @@ object CPU {
     // exception priority"); T3-02 fixes the order of the two memory causes. `c` has what the
     // stages found, with the target of a jump or branch and the address of an access
     // (`ExceptionCauses`; handout §T3.2).
-    ?
+    // Select the first exception in priority order.
+    exception.valid := true.B
+    exception.bits  := 0.U.asTypeOf(new RaisedException)
+
+    when(c.fetch_fault) {
+      exception.bits := RaisedException(Trap.InstAccessFault.U(5.W), c.pc)
+    }.elsewhen(c.illegal) {
+      exception.bits := RaisedException(Trap.Illegal.U(5.W), c.inst)
+    }.elsewhen(c.target_misaligned) {
+      exception.bits := RaisedException(Trap.InstMisaligned.U(5.W), c.target)
+    }.elsewhen(c.ecall) {
+      exception.bits := RaisedException(Trap.EcallM.U(5.W), 0.U(32.W))
+    }.elsewhen(c.ebreak) {
+      exception.bits := RaisedException(Trap.Breakpoint.U(5.W), c.pc)
+    }.elsewhen(c.misaligned) {
+      // This hart reports misalignment before a data access fault.
+      exception.bits := RaisedException(
+        Mux(c.store, Trap.StoreMisaligned.U(5.W), Trap.LoadMisaligned.U(5.W)),
+        c.addr
+      )
+    }.elsewhen(c.fault) {
+      exception.bits := RaisedException(
+        Mux(c.store, Trap.StoreAccess.U(5.W), Trap.LoadAccessFault.U(5.W)),
+        c.addr
+      )
+    }.otherwise {
+      exception.valid := false.B
+    }
     exception
   }
 }
