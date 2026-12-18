@@ -369,20 +369,23 @@ class CsrFile(mtvecReset: Long = 0x80000000L) extends Module {
   // is the one the specification ranks highest; when none can, the cause is not looked at
   // (Privileged spec §3.1.9, "Machine Interrupt Registers", for the condition and the priority
   // order; §3.1.6.1 for the global enable; §3.3.3 for what ends a WFI; handout §T3.3).
-  // Keep only interrupts that are both pending and locally enabled.
-  val pending_enabled = mip & mie
+  // Check only the three implemented interrupts, without unused vector bits.
+  val external_pending = mip(Mei) && mie(Mei)
+  val software_pending = mip(Msi) && mie(Msi)
+  val timer_pending    = mip(Mti) && mie(Mti)
+  val pending_enabled  = external_pending || software_pending || timer_pending
 
   // WFI can wake even when the global interrupt enable is clear.
-  io.irq.wake  := pending_enabled.orR
-  io.irq.valid := pending_enabled.orR && mstatus_mie
+  io.irq.wake  := pending_enabled
+  io.irq.valid := pending_enabled && mstatus_mie
 
   // External interrupts have priority over software, then timer interrupts.
   irq_cause := 0.U(4.W)
-  when(pending_enabled(Mei)) {
+  when(external_pending) {
     irq_cause := Mei.U(4.W)
-  }.elsewhen(pending_enabled(Msi)) {
+  }.elsewhen(software_pending) {
     irq_cause := Msi.U(4.W)
-  }.elsewhen(pending_enabled(Mti)) {
+  }.elsewhen(timer_pending) {
     irq_cause := Mti.U(4.W)
   }
   io.irq.cause := irq_cause
