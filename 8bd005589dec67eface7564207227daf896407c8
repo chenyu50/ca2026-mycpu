@@ -1,0 +1,45 @@
+{
+ "schema": 2,
+ "student": "Q56151049",
+ "email": "q56151049@gs.ncku.edu.tw",
+ "head": "8bd005589dec67eface7564207227daf896407c8",
+ "base": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Execute.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Multiplier.scala",
+  "software/programs/quiz-arith/routines.S",
+  "software/programs/quiz-enc/routines.S",
+  "software/programs/quiz-nn/routines.S",
+  "software/programs/quiz-sine/routines.S"
+ ],
+ "change_sha256": "d3e0403c669045f7adf935936dd515d56b377b960fbd459877a39db383fe0d64",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+   "line": 113,
+   "exercise": "1.6",
+   "quote": "      1.U -> Cat(0.U(16.W), rawAccessData(15, 0))",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This is halfword case, where sie is 1. It keeps low 16 bit of rawAccessData and fills the upper 16 bits with zeros . io.access_data carries this into io.retire.bits.mem.data. It matters in the completion cycle, when the memory response is valid and the instruction retires . load sign extension is handed separately."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+   "line": 210,
+   "exercise": "1.10",
+   "quote": "      when(memory.io.access) {",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "memory.io.access covers both enabled, aligned loads and stores. When it is true, r.mem.valid is set and the address, direction, size, and data fileds are filled. otherwise those fileds keep thier default zeros. If I checked only d.store, a load would still have r.mem.valid set but keep zero address, size, and data, so its retire record would be wrong."
+  }
+ ],
+ "answered_at": "2026-12-18T22:11:54+0800"
+}
