@@ -1,0 +1,33 @@
+{
+ "schema": 2,
+ "student": "Q56151049",
+ "email": "q56151049@gs.ncku.edu.tw",
+ "head": "5b65836eafac9744b7b80d2d8e9de1dce9bb459d",
+ "base": "8bd005589dec67eface7564207227daf896407c8",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala"
+ ],
+ "change_sha256": "974599f9e0bfe0a9133b7c178bf9908a82fd6c851a0c926ae6630825e8ab75c0",
+ "questions": [
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala",
+   "line": 419,
+   "exercise": "3.4",
+   "quote": "    io.trap.interrupt && mtvec_mode === 1.U,",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "Both conditions must be true to selet handler_vector: this must be an interrupt, and mtvec_mode must be 1. Exceptions still use handler_base in vectored mode. Using || will wrongly select the offset for a direct-mode interrupt or a vector-mode exception. The adress are calculated first, so late io.trap.interrupt signal only controls the final Max."
+  },
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+   "line": 341,
+   "exercise": "3.8",
+   "quote": "    }.elsewhen(c.ecall) {",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "One example is c.ecall = true, with c.fetch_fault, c.illegal and c.target_misaligned all false. This selet cause 11, Trap.EcalM, and tval 0, with exception.valid true. T3Trachecks this at its e1 label in the ecall and ebreak test. If I used cause 0 or c.pc as tval, its expected trap comparison would fail."
+  }
+ ],
+ "answered_at": "2026-12-19T01:24:07+0800"
+}
