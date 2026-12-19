@@ -1,0 +1,36 @@
+{
+ "schema": 2,
+ "student": "Q56151049",
+ "email": "q56151049@gs.ncku.edu.tw",
+ "head": "8ff1d0555b621379d1d795cb23a9a12eacbfdd14",
+ "base": "5b65836eafac9744b7b80d2d8e9de1dce9bb459d",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Stage.scala"
+ ],
+ "change_sha256": "e299f807e0c40f74e0b5d3dbdebcf9f61dec3c7a55a2a30c111d5fb0220f23e8",
+ "questions": [
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+   "line": 487,
+   "exercise": "4.4",
+   "quote": "  id_issue      := head.valid && ex_free && !hazard.io.stall && !serial_wait && !behind_serial && !flush_id_ex",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This line decideds if instruction at head can move from ID to EX in this cycle. head.valid and ex_free must be true, with no hazard, serialization wait, or flush. head.ready read id_issue, and id_ex_next uses it as the slot's valid bit. The value matters before the clock edge that updates ID/EX, so an instruction that still needs to wait doesn't enter EX as valid."
+  },
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+   "line": 88,
+   "exercise": "4.8",
+   "quote": "  val reserved = outstanding +& queue.io.count",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "With depth=4, outstanding=2 and queue.io.count=2, reseved is 4. This marks req.valid false even if io.active is true, because all slots are reserved. The +& keeps the carry bit. If I counted only outstanding, more fetches could be accepted without room for thier replies. LatencySpec checks delayed fetches while the pipline stalls. Those extra replies can trigger the assertion \"a fetched instruction found no room in the queue\" and fail the test."
+  }
+ ],
+ "answered_at": "2026-12-19T18:41:34+0800"
+}
