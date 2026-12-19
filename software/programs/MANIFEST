@@ -46,3 +46,5 @@ quiz-nn    user     T1
 quiz-enc   user     T1
 irqdiv     privileged T3
 counterloop privileged T3
+twoprod    user       T4
+csrloop    privileged T4
