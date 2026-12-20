@@ -208,7 +208,7 @@ $(patsubst %,$(OBJ)/%/flags,runtime $(PROGRAMS)): $(OBJ)/%/flags: FORCE
 $(QR_TEXT_H): FORCE
 	@mkdir -p $(@D)
 	@{ printf '#define QR_TEXT "'; \
-	    printf '%s' $(call sq,$(QR_TEXT)) | od -An -v -to1 | tr -d '\n' | sed 's/ /\\/g'; \
+	    printf '%s' $(call sq,$(QR_TEXT)) | od -An -v -to1 | awk '{ for (i = 1; i <= NF; i++) printf "\\%s", $$i }'; \
 	    printf '"\n'; } > $(NEW); $(replace_if_changed)
 
 define PROGRAM_RULES
