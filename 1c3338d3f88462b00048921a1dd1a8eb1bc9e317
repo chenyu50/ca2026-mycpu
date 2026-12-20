@@ -1,0 +1,35 @@
+{
+ "schema": 2,
+ "student": "Q56151049",
+ "email": "q56151049@gs.ncku.edu.tw",
+ "head": "1c3338d3f88462b00048921a1dd1a8eb1bc9e317",
+ "base": "8ff1d0555b621379d1d795cb23a9a12eacbfdd14",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteChecker.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteSlave.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+  "5-soc/src/main/scala/mycpu/soc/Vga.scala"
+ ],
+ "change_sha256": "a7fd3ffc53ac0fd0694c4a68f26e2ba828a1d01afb95719028d4955f51ce2953",
+ "questions": [
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+   "line": 120,
+   "exercise": "5.1",
+   "quote": "  w_wait  := io.axi.w.valid && !io.axi.w.ready",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "If WVALID is 1 and WREADY is 0, this line sets w_wait to 1 at the next clock edge. This keep WVALID high after start_write goes low, until the write is accepted. In Axi4LiteMasterSpec, the test \"complete a write for every order of AWREADY and WREADY\" includes AW first, with AW ready immediately and W delayed by three cycles. If I used AWREADY here instead, WVALID would drop before WREADY, so expected W trasfer and B response could not complete."
+  },
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteSlave.scala",
+   "line": 71,
+   "exercise": "5.4",
+   "quote": "    io.r.bits.data := Mux(fresh, io.data, kept)",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This selets the word returned on the read response channel. In the cycle after an AR handshake, fresh is true, so it uses io.data directly and saves that word in kept at the clock edge. Later cycles use kept, because io.data is no longer guaranteed to hold that read's word. The selected value matter whenver RVALID is high, including while READY is low. With no wait states, the first response uses the freash word without adding another cycle of delay. In Axi4LiteRam, this feeds io.d.r.bits.data on the data port. The master reads the returned data into io.core.resp.bits.rdata."
+  }
+ ],
+ "answered_at": "2026-12-20T14:48:45+0800"
+}
