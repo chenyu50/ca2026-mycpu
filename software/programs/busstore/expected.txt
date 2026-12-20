@@ -1,0 +1,3 @@
+device stores=64
+ram stores=64
+device=63 ram=63
