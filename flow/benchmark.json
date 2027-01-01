@@ -1,0 +1,11 @@
+{
+  "taps": 31,
+  "input_bits": 32,
+  "coefficient_scale": 65536,
+  "coefficient_factor": 16,
+  "output_shift": 12,
+  "coefficients_half": [
+    -128, -128, 256, 240, -528, -416, 1008, 608,
+    -1808, -800, 3248, 976, -6368, -1088, 20656, 33904
+  ]
+}
