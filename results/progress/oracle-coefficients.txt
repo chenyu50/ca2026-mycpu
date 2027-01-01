@@ -1,0 +1,5 @@
+Taps: 31
+Reduced center coefficient: 2119
+Sum of reduced coefficients: 4085
+Sum of absolute reduced coefficients: 6901
+Frozen coefficient checks: PASS
