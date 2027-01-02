@@ -1,0 +1,13 @@
+test_coefficients (__main__.OracleTests.test_coefficients) ... ok
+test_extremes (__main__.OracleTests.test_extremes) ... ok
+test_floor (__main__.OracleTests.test_floor) ... ok
+test_impulse (__main__.OracleTests.test_impulse) ... ok
+test_input_range (__main__.OracleTests.test_input_range) ... ok
+test_saturation (__main__.OracleTests.test_saturation) ... ok
+test_step (__main__.OracleTests.test_step) ... ok
+test_zero (__main__.OracleTests.test_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK
