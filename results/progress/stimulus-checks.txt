@@ -1,0 +1,29 @@
+test_coefficients (__main__.OracleTests.test_coefficients) ... ok
+test_extremes (__main__.OracleTests.test_extremes) ... ok
+test_floor (__main__.OracleTests.test_floor) ... ok
+test_impulse (__main__.OracleTests.test_impulse) ... ok
+test_input_range (__main__.OracleTests.test_input_range) ... ok
+test_saturation (__main__.OracleTests.test_saturation) ... ok
+test_step (__main__.OracleTests.test_step) ... ok
+test_zero (__main__.OracleTests.test_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK
+X=1: A=-8, y=-1
+Initial oracle smoke check: PASS
+zero: 64 samples
+impulse-pos: 64 samples
+impulse-neg: 64 samples
+step-pos: 64 samples
+step-neg: 64 samples
+random: 4096 samples
+      65 results/stim/impulse-neg.csv
+      65 results/stim/impulse-pos.csv
+    4097 results/stim/random.csv
+      65 results/stim/step-neg.csv
+      65 results/stim/step-pos.csv
+      65 results/stim/zero.csv
+    4422 total
+Stimulus reproduction: PASS

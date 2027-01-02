@@ -1,10 +1,16 @@
 # SPDX-License-Identifier: MIT
 
 import argparse
+import csv
 import json
+import random
 from pathlib import Path
 
 MIN32, MAX32 = -(1 << 31), (1 << 31) - 1
+SUITES = (
+    "zero", "impulse-pos", "impulse-neg",
+    "step-pos", "step-neg", "random",
+)
 
 
 def check_coefficients():
@@ -85,17 +91,50 @@ def smoke_check():
     print("Initial oracle smoke check: PASS")
 
 
+def write_stimulus(suite, out_dir):
+    if suite == "random":
+        # Keep the seed and draw sequence local to this input stream.
+        rng = random.Random(1)
+        samples = [rng.randint(MIN32, MAX32) for _ in range(4096)]
+    elif suite == "zero":
+        samples = [0] * 64
+    else:
+        amplitude = MIN32 if suite.endswith("neg") else MAX32
+        if suite.startswith("impulse"):
+            samples = [amplitude] + [0] * 63
+        else:
+            samples = [amplitude] * 64
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    output = out_dir / f"{suite}.csv"
+    # Fix the encoding and line endings for byte-for-byte comparisons.
+    with output.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(("index", "x", "gap_periods", "gap", "a", "y"))
+        # Each file starts with zero history and has no extra input gaps.
+        for index, (x, (a, y)) in enumerate(zip(samples, fir(samples), strict=True)):
+            writer.writerow((index, x, 0, 0, a, y))
+    print(f"{suite}: {len(samples)} samples")
+
+
 def main():
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check-coefficients", action="store_true")
     mode.add_argument("--smoke", action="store_true")
+    mode.add_argument("--suite", choices=SUITES)
+    parser.add_argument(
+        "--out-dir", type=Path,
+        default=Path(__file__).resolve().parents[1] / "results" / "stim",
+    )
     args = parser.parse_args()
 
     if args.check_coefficients:
         print_coefficient_report()
-    else:
+    elif args.smoke:
         smoke_check()
+    else:
+        write_stimulus(args.suite, args.out_dir)
 
 
 if __name__ == "__main__":
